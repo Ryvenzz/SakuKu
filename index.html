@@ -767,7 +767,20 @@
 
       const STORAGE_KEY = 'sakuku_finance_v3';
       const THEME_KEY = 'sakuku_theme';
-      const TODAY_ISO = '2026-12-13';
+      function formatLocalISO(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayISO() {
+        return formatLocalISO(new Date());
+      }
+
+      function getCurrentYearMonth() {
+        return getTodayISO().slice(0, 7);
+      }
 
       const DEFAULT_BANKS = ['BCA', 'Mandiri', 'BNI', 'BRI', 'GoPay', 'OVO', 'Dana', 'ShopeePay', 'Tunai'];
 
@@ -915,7 +928,7 @@
 
       let state = loadState();
       let activeTab = 'dashboard';
-      let selectedMonth = '2026-12';
+      let selectedMonth = getCurrentYearMonth();
       let cashflowChartInstance = null;
       let categoryChartInstance = null;
       let confirmCallback = null;
@@ -1138,7 +1151,7 @@
 
       function parseDateFromText(text) {
         const lower = text.toLowerCase();
-        const anchor = new Date(TODAY_ISO + 'T00:00:00');
+        const anchor = new Date(getTodayISO() + 'T00:00:00');
 
         // Pattern 1: "tgl 25 nov", "tanggal 25 november 2026", "25 nov kemarin"
         const monthKeys = Object.keys(MONTH_LOOKUP).join('|');
@@ -1173,19 +1186,19 @@
           const n = parseInt(lower.match(/\b(\d+)\s*hari\s*(?:yg\s*|yang\s*)?lalu\b/i)[1], 10);
           const d = new Date(anchor);
           d.setDate(d.getDate() - n);
-          return d.toISOString().slice(0, 10);
+          return formatLocalISO(d);
         }
         if (/\bkemarin\s*lusa\b/i.test(lower)) {
           const d = new Date(anchor);
           d.setDate(d.getDate() - 2);
-          return d.toISOString().slice(0, 10);
+          return formatLocalISO(d);
         }
         if (/\bkemarin\b/i.test(lower)) {
           const d = new Date(anchor);
           d.setDate(d.getDate() - 1);
-          return d.toISOString().slice(0, 10);
+          return formatLocalISO(d);
         }
-        return TODAY_ISO;
+        return getTodayISO();
       }
 
       function parseAmountFromText(text) {
@@ -1619,7 +1632,12 @@
       // ==================== DATA AGGREGATION & RENDER ====================
 
       function getAvailableMonths() {
-        const set = new Set(['2026-12', '2026-11', '2026-10', '2026-09']);
+        const set = new Set();
+        const now = new Date();
+        for (let i = 0; i < 4; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
         state.transactions.forEach(t => {
           if (t.date && t.date.length >= 7) set.add(t.date.slice(0, 7));
         });
@@ -2087,7 +2105,7 @@
 
           let monthlyHint = '';
           if (!isComplete && g.deadline) {
-            const now = new Date(TODAY_ISO + 'T00:00:00');
+            const now = new Date(getTodayISO() + 'T00:00:00');
             const end = new Date(g.deadline + 'T00:00:00');
             const monthsLeft = Math.max(1, Math.ceil((end - now) / (1000 * 60 * 60 * 24 * 30)));
             const perMonth = Math.ceil(remaining / monthsLeft);
@@ -2381,7 +2399,7 @@
         document.getElementById('tx-amount').value = '';
         document.getElementById('tx-admin-fee').value = '0';
         document.getElementById('tx-note').value = '';
-        document.getElementById('tx-date').value = TODAY_ISO;
+        document.getElementById('tx-date').value = getTodayISO();
         populateWalletDropdowns();
         setTxModalType('expense');
         openModal('modal-tx');
@@ -2453,7 +2471,8 @@
         document.getElementById('goal-name').value = '';
         document.getElementById('goal-target').value = '';
         document.getElementById('goal-current').value = '0';
-        document.getElementById('goal-deadline').value = '2027-06-30';
+        const sixMo = new Date(); sixMo.setMonth(sixMo.getMonth() + 6);
+        document.getElementById('goal-deadline').value = formatLocalISO(sixMo);
         document.getElementById('goal-color').value = 'emerald';
         openModal('modal-goal');
       });
@@ -2546,7 +2565,7 @@
             amount,
             category: 'Tabungan',
             wallet,
-            date: TODAY_ISO,
+            date: getTodayISO(),
             note: noteInput || `Setor ke ${goal.name}`,
             goalId: goal.id
           });
@@ -2559,7 +2578,7 @@
             amount,
             category: 'Tabungan',
             wallet,
-            date: TODAY_ISO,
+            date: getTodayISO(),
             note: noteInput || `Tarik dari ${goal.name}`,
             goalId: goal.id
           });
@@ -2841,7 +2860,7 @@
         closeModal('modal-data');
         openConfirm('Muat Ulang Data Contoh', 'Semua perubahan saat ini akan diganti dengan data contoh bawaan. Lanjutkan?', () => {
           state = getDefaultData();
-          selectedMonth = '2026-12';
+          selectedMonth = getCurrentYearMonth();
           saveState();
           renderAll();
           showToast('Data contoh berhasil dimuat ulang');
