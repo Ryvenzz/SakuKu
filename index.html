@@ -216,6 +216,20 @@
           <span class="hidden sm:inline">Kirim</span>
         </button>
       </form>
+
+      <!-- Follow-Up Question Panel (Below Input Box) -->
+      <div id="chat-followup-bar" class="hidden px-4 sm:px-5 py-3.5 border-t border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2 min-w-0">
+            <i data-lucide="help-circle" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
+            <p id="chat-followup-question" class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed"></p>
+          </div>
+          <button type="button" id="btn-cancel-followup" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0 px-2 py-0.5 rounded-md hover:bg-rose-50 dark:hover:bg-rose-500/15 transition">
+            Batal
+          </button>
+        </div>
+        <div id="chat-followup-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
     </section>
 
     <!-- Month Selector Bar (Shared context for Dashboard & Budgets) -->
@@ -935,6 +949,7 @@
       let toastTimer = null;
       let chatExpanded = true;
       let pendingChatTx = null;
+      let activeFollowUp = null;
 
       let chatMessages = [
         {
@@ -1298,6 +1313,37 @@
         return note.charAt(0).toUpperCase() + note.slice(1);
       }
 
+      function renderFollowUpBar() {
+        const bar = document.getElementById('chat-followup-bar');
+        const qEl = document.getElementById('chat-followup-question');
+        const chipsEl = document.getElementById('chat-followup-chips');
+
+        if (!pendingChatTx || !activeFollowUp) {
+          bar.classList.add('hidden');
+          qEl.textContent = '';
+          chipsEl.innerHTML = '';
+          return;
+        }
+
+        bar.classList.remove('hidden');
+        qEl.textContent = activeFollowUp.question;
+        const exclude = activeFollowUp.excludeBank || null;
+        const choices = state.banks.filter(b => b !== exclude);
+        chipsEl.innerHTML = choices.map(b =>
+          `<button type="button" data-action="pick-chat-bank" data-bank="${escapeHtml(b)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 shadow-sm transition">${escapeHtml(b)}</button>`
+        ).join('');
+      }
+
+      function setFollowUpQuestion(question, excludeBank) {
+        activeFollowUp = { question, excludeBank: excludeBank || null };
+        renderChatMessages();
+      }
+
+      function clearFollowUp() {
+        pendingChatTx = null;
+        activeFollowUp = null;
+      }
+
       function renderChatMessages() {
         const container = document.getElementById('chat-messages');
         container.innerHTML = chatMessages.map(m => {
@@ -1311,30 +1357,36 @@
             `;
           }
 
-          let extraHtml = '';
-          if (m.askBank && pendingChatTx) {
-            const exclude = m.excludeBank || null;
-            const choices = state.banks.filter(b => b !== exclude);
-            const chips = choices.map(b =>
-              `<button type="button" data-action="pick-chat-bank" data-bank="${escapeHtml(b)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20 transition">${escapeHtml(b)}</button>`
-            ).join('');
-            extraHtml = `<div class="flex flex-wrap gap-1.5 mt-2">${chips}</div>`;
+          let bubbleStyle = 'bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70';
+          let statusColor = 'text-emerald-600 dark:text-emerald-400';
+
+          if (m.txType === 'income') {
+            bubbleStyle = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 border border-emerald-200 dark:border-emerald-500/40';
+            statusColor = 'text-emerald-700 dark:text-emerald-400';
+          } else if (m.txType === 'expense') {
+            bubbleStyle = 'bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-100 border border-rose-200 dark:border-rose-500/40';
+            statusColor = 'text-rose-700 dark:text-rose-400';
+          } else if (m.txType === 'transfer') {
+            bubbleStyle = 'bg-sky-50 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100 border border-sky-200 dark:border-sky-500/40';
+            statusColor = 'text-sky-700 dark:text-sky-400';
           }
+
+          let extraHtml = '';
           if (m.savedTxId) {
             const savedLabel = m.txType === 'income' ? 'pemasukan' : m.txType === 'transfer' ? 'transfer antarbank' : 'pengeluaran';
             extraHtml = `
               <div class="mt-2 flex items-center gap-2">
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold ${statusColor}">
                   <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan di data ${savedLabel}
                 </span>
-                <button type="button" data-action="undo-chat-tx" data-id="${escapeHtml(m.savedTxId)}" class="text-[11px] underline text-slate-500 dark:text-slate-400 hover:text-rose-500">Batalkan</button>
+                <button type="button" data-action="undo-chat-tx" data-id="${escapeHtml(m.savedTxId)}" class="text-[11px] underline opacity-75 hover:opacity-100">Batalkan</button>
               </div>
             `;
           }
 
           return `
             <div class="flex justify-start">
-              <div class="max-w-[90%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="max-w-[90%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm ${bubbleStyle}">
                 <p class="leading-relaxed">${escapeHtml(m.text)}</p>
                 ${extraHtml}
               </div>
@@ -1343,6 +1395,7 @@
         }).join('');
 
         container.scrollTop = container.scrollHeight;
+        renderFollowUpBar();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -1366,9 +1419,7 @@
           selectedMonth = newTx.date.slice(0, 7);
         }
         saveState();
-        pendingChatTx = null;
-
-        chatMessages.forEach(m => { if (m.askBank) m.askBank = false; });
+        clearFollowUp();
 
         if (isTransfer) {
           const feeText = newTx.adminFee > 0 ? ` (biaya admin ${formatIDR(newTx.adminFee)})` : '';
@@ -1401,46 +1452,24 @@
 
       function resolvePendingChatBank(bankName) {
         if (!pendingChatTx) return;
-        chatMessages.forEach(m => { if (m.askBank) m.askBank = false; });
 
         if (pendingChatTx.type === 'transfer') {
           if (pendingChatTx.awaiting === 'fromBank') {
             if (pendingChatTx.toBank && bankName === pendingChatTx.toBank) {
-              chatMessages.push({
-                id: 'b_' + Date.now(),
-                sender: 'bot',
-                text: `Bank asal tidak boleh sama dengan bank tujuan (${pendingChatTx.toBank}). Pilih bank asal lain:`,
-                askBank: true,
-                excludeBank: pendingChatTx.toBank
-              });
-              renderChatMessages();
+              setFollowUpQuestion(`Bank asal tidak boleh sama dengan bank tujuan (${pendingChatTx.toBank}). Pilih bank asal lain:`, pendingChatTx.toBank);
               return;
             }
             pendingChatTx.fromBank = bankName;
             if (!pendingChatTx.toBank) {
               pendingChatTx.awaiting = 'toBank';
-              chatMessages.push({
-                id: 'b_' + Date.now(),
-                sender: 'bot',
-                text: `Oke, dari ${bankName}. Dana ${formatIDR(pendingChatTx.amount)} ini mau dikirim ke bank/dompet mana?`,
-                askBank: true,
-                excludeBank: bankName
-              });
-              renderChatMessages();
+              setFollowUpQuestion(`Oke, dari ${bankName}. Dana ${formatIDR(pendingChatTx.amount)} ini mau dikirim ke bank/dompet mana?`, bankName);
               return;
             }
             finalizeChatTransaction(pendingChatTx, pendingChatTx.fromBank, pendingChatTx.toBank);
             return;
           } else if (pendingChatTx.awaiting === 'toBank') {
             if (pendingChatTx.fromBank && bankName === pendingChatTx.fromBank) {
-              chatMessages.push({
-                id: 'b_' + Date.now(),
-                sender: 'bot',
-                text: `Bank tujuan tidak boleh sama dengan bank asal (${pendingChatTx.fromBank}). Pilih bank tujuan lain:`,
-                askBank: true,
-                excludeBank: pendingChatTx.fromBank
-              });
-              renderChatMessages();
+              setFollowUpQuestion(`Bank tujuan tidak boleh sama dengan bank asal (${pendingChatTx.fromBank}). Pilih bank tujuan lain:`, pendingChatTx.fromBank);
               return;
             }
             pendingChatTx.toBank = bankName;
@@ -1462,13 +1491,10 @@
           document.getElementById('icon-chat-toggle').setAttribute('data-lucide', 'chevron-up');
         }
 
-        chatMessages.push({ id: 'u_' + Date.now(), sender: 'user', text });
-
         // Case 1: Answering a pending bank question
         if (pendingChatTx) {
           if (/^(batal|cancel|gak jadi|ga jadi)$/i.test(text)) {
-            pendingChatTx = null;
-            chatMessages.forEach(m => { if (m.askBank) m.askBank = false; });
+            clearFollowUp();
             chatMessages.push({ id: 'b_' + Date.now(), sender: 'bot', text: 'Oke, pencatatan dibatalkan.' });
             renderChatMessages();
             return;
@@ -1481,18 +1507,11 @@
           }
 
           if (!/\b(keluar|pengeluaran|masuk|pemasukan|transfer|tf|pindah|pindahkan|topup|top up|isi saldo)\b/i.test(text)) {
-            chatMessages.push({
-              id: 'b_' + Date.now(),
-              sender: 'bot',
-              text: `Bank/dompet "${text}" belum ada di Master Data Bank Anda. Pilih salah satu di bawah ini, atau tambahkan dulu lewat tombol Master Bank:`,
-              askBank: true,
-              excludeBank: pendingChatTx.type === 'transfer' ? (pendingChatTx.awaiting === 'toBank' ? pendingChatTx.fromBank : pendingChatTx.toBank) : null
-            });
-            renderChatMessages();
+            const excl = pendingChatTx.type === 'transfer' ? (pendingChatTx.awaiting === 'toBank' ? pendingChatTx.fromBank : pendingChatTx.toBank) : null;
+            setFollowUpQuestion(`Bank/dompet "${text}" belum ada di Master Data Bank Anda. Pilih salah satu di bawah ini, atau tambahkan dulu lewat tombol Master Bank:`, excl);
             return;
           } else {
-            pendingChatTx = null;
-            chatMessages.forEach(m => { if (m.askBank) m.askBank = false; });
+            clearFollowUp();
           }
         }
 
@@ -1544,28 +1563,14 @@
             parsedTransfer.awaiting = 'fromBank';
             pendingChatTx = parsedTransfer;
             const toHint = toBank ? ` ke ${toBank}` : '';
-            chatMessages.push({
-              id: 'b_' + Date.now(),
-              sender: 'bot',
-              text: `Oke, pindah dana ${formatIDR(amount)}${toHint} (${formatDateID(date)}). Dana ini diambil dari bank/dompet mana?`,
-              askBank: true,
-              excludeBank: toBank
-            });
-            renderChatMessages();
+            setFollowUpQuestion(`Oke, pindah dana ${formatIDR(amount)}${toHint} (${formatDateID(date)}). Dana ini diambil dari bank/dompet mana?`, toBank);
             return;
           }
 
           if (!toBank) {
             parsedTransfer.awaiting = 'toBank';
             pendingChatTx = parsedTransfer;
-            chatMessages.push({
-              id: 'b_' + Date.now(),
-              sender: 'bot',
-              text: `Oke, transfer ${formatIDR(amount)} dari ${fromBank} (${formatDateID(date)}). Mau dikirim ke bank/dompet mana?`,
-              askBank: true,
-              excludeBank: fromBank
-            });
-            renderChatMessages();
+            setFollowUpQuestion(`Oke, transfer ${formatIDR(amount)} dari ${fromBank} (${formatDateID(date)}). Mau dikirim ke bank/dompet mana?`, fromBank);
             return;
           }
         }
@@ -1580,13 +1585,7 @@
           const askPhrase = type === 'income'
             ? `Oke, pemasukan ${formatIDR(amount)} untuk "${note}" (${formatDateID(date)}). Ini masuk ke bank/dompet apa?`
             : `Oke, pengeluaran ${formatIDR(amount)} untuk "${note}" (${formatDateID(date)}). Ini keluarnya pakai bank/dompet apa?`;
-          chatMessages.push({
-            id: 'b_' + Date.now(),
-            sender: 'bot',
-            text: askPhrase,
-            askBank: true
-          });
-          renderChatMessages();
+          setFollowUpQuestion(askPhrase, null);
           return;
         }
 
@@ -2318,6 +2317,12 @@
         });
       });
 
+      document.getElementById('btn-cancel-followup').addEventListener('click', () => {
+        clearFollowUp();
+        chatMessages.push({ id: 'b_' + Date.now(), sender: 'bot', text: 'Oke, pencatatan dibatalkan.' });
+        renderChatMessages();
+      });
+
       document.getElementById('btn-toggle-chat-body').addEventListener('click', () => {
         chatExpanded = !chatExpanded;
         document.getElementById('chat-body-wrap').classList.toggle('hidden', !chatExpanded);
@@ -2700,7 +2705,6 @@
         if (action === 'pick-chat-bank') {
           const bank = btn.dataset.bank;
           if (pendingChatTx && bank) {
-            chatMessages.push({ id: 'u_' + Date.now(), sender: 'user', text: bank });
             resolvePendingChatBank(bank);
           }
         } else if (action === 'undo-chat-tx') {
