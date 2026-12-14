@@ -77,12 +77,13 @@
       transition: color 0.15s ease, background-color 0.15s ease;
     }
     .tab-btn.active {
-      background-color: #141416;
+      background-color: #0f766e;
       color: #ffffff;
     }
     html.dark .tab-btn.active {
-      background-color: #ecebe8;
-      color: #111113;
+      background-color: rgba(20, 184, 166, 0.16);
+      color: #2dd4bf;
+      box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.32);
     }
     .card {
       background: var(--card-bg);
@@ -92,18 +93,18 @@
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .btn-primary {
-      background-color: #141416;
+      background-color: #0f766e;
       color: #ffffff;
     }
     .btn-primary:hover {
-      background-color: #29292e;
+      background-color: #115e59;
     }
     html.dark .btn-primary {
-      background-color: #ecebe8;
-      color: #111113;
+      background-color: #14b8a6;
+      color: #042f2e;
     }
     html.dark .btn-primary:hover {
-      background-color: #ffffff;
+      background-color: #2dd4bf;
     }
     .modal-backdrop {
       background-color: var(--backdrop);
@@ -155,6 +156,9 @@
         <button type="button" data-tab="budgets" class="tab-btn px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-1.5">
           <span>Anggaran</span>
         </button>
+        <button type="button" data-tab="banks" class="tab-btn px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-1.5">
+          <span>Bank & Dompet</span>
+        </button>
       </nav>
 
       <!-- Actions -->
@@ -166,9 +170,6 @@
         <button type="button" id="btn-toggle-theme" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Ganti Light / Dark Mode" aria-label="Ganti Tema">
           <i id="icon-theme-sun" data-lucide="sun" class="w-4 h-4"></i>
           <i id="icon-theme-moon" data-lucide="moon" class="w-4 h-4 hidden"></i>
-        </button>
-        <button type="button" id="btn-open-banks" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition" title="Master Data Bank & Dompet">
-          <i data-lucide="building-2" class="w-4 h-4"></i>
         </button>
         <button type="button" id="btn-open-data" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition" title="Ekspor / Impor Data">
           <i data-lucide="database" class="w-4 h-4"></i>
@@ -183,22 +184,26 @@
 
     <!-- Mobile Navigation -->
     <div class="md:hidden border-t border-slate-200 dark:border-slate-800 bg-[#f5f4f0] dark:bg-[#0d0d0f] px-3 py-1.5">
-      <nav class="grid grid-cols-4 gap-1" aria-label="Navigasi Seluler">
-        <button type="button" data-tab="dashboard" class="tab-btn active py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
+      <nav class="grid grid-cols-5 gap-1" aria-label="Navigasi Seluler">
+        <button type="button" data-tab="dashboard" class="tab-btn active py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
           <span>Ringkasan</span>
         </button>
-        <button type="button" data-tab="transactions" class="tab-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
+        <button type="button" data-tab="transactions" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
           <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
           <span>Transaksi</span>
         </button>
-        <button type="button" data-tab="savings" class="tab-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
+        <button type="button" data-tab="savings" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
           <i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i>
           <span>Tabungan</span>
         </button>
-        <button type="button" data-tab="budgets" class="tab-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
+        <button type="button" data-tab="budgets" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
           <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
           <span>Anggaran</span>
+        </button>
+        <button type="button" data-tab="banks" class="tab-btn py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 dark:text-slate-400 flex flex-col items-center gap-0.5">
+          <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+          <span>Bank</span>
         </button>
       </nav>
     </div>
@@ -211,15 +216,11 @@
     <section id="chat-assistant-section" class="card overflow-hidden">
       <div class="px-4 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <i data-lucide="pen-line" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0"></i>
+          <i data-lucide="pen-line" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0"></i>
           <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">Catat Cepat</h2>
           <span class="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">· Ketik <strong>keluar</strong>, <strong>masuk</strong>, atau <strong>transfer</strong> lalu Enter</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-manage-banks-inline" class="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition">
-            <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
-            <span>Master Bank</span>
-          </button>
           <button type="button" id="btn-toggle-chat-body" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Tutup / Buka Riwayat">
             <i id="icon-chat-toggle" data-lucide="chevron-up" class="w-4 h-4"></i>
           </button>
@@ -288,8 +289,8 @@
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="space-y-6">
       <!-- KPI Strip -->
-      <div class="card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 overflow-hidden">
-        <div class="p-5 flex flex-col justify-between">
+      <div class="card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 sm:divide-x divide-slate-200 dark:divide-slate-800 overflow-hidden">
+        <div class="p-5 flex flex-col justify-between border-t-2 border-t-teal-600 dark:border-t-teal-400">
           <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Saldo Tersedia</span>
           <div class="mt-2.5">
             <p id="kpi-balance" class="text-2xl font-bold font-mono num-tabular text-slate-900 dark:text-slate-100">Rp 0</p>
@@ -297,7 +298,7 @@
           </div>
         </div>
 
-        <div class="p-5 flex flex-col justify-between">
+        <div class="p-5 flex flex-col justify-between border-t-2 border-t-emerald-500">
           <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Pemasukan</span>
           <div class="mt-2.5">
             <p id="kpi-income" class="text-2xl font-bold font-mono num-tabular text-emerald-700 dark:text-emerald-400">Rp 0</p>
@@ -305,7 +306,7 @@
           </div>
         </div>
 
-        <div class="p-5 flex flex-col justify-between">
+        <div class="p-5 flex flex-col justify-between border-t-2 border-t-rose-500">
           <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Pengeluaran</span>
           <div class="mt-2.5">
             <p id="kpi-expense" class="text-2xl font-bold font-mono num-tabular text-rose-600 dark:text-rose-400">Rp 0</p>
@@ -313,10 +314,10 @@
           </div>
         </div>
 
-        <div class="p-5 flex flex-col justify-between">
+        <div class="p-5 flex flex-col justify-between border-t-2 border-t-amber-500">
           <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Total Tabungan</span>
           <div class="mt-2.5">
-            <p id="kpi-savings" class="text-2xl font-bold font-mono num-tabular text-slate-900 dark:text-slate-100">Rp 0</p>
+            <p id="kpi-savings" class="text-2xl font-bold font-mono num-tabular text-amber-600 dark:text-amber-400">Rp 0</p>
             <p id="kpi-savings-sub" class="text-xs text-slate-400 dark:text-slate-500 mt-1">0 target aktif</p>
           </div>
         </div>
@@ -512,31 +513,111 @@
       <div id="budgets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- ==================== VIEW 5: BANK & DOMPET ==================== -->
+    <section id="view-banks" class="hidden space-y-5">
+      <!-- Summary & Actions Bar -->
+      <div class="card p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-teal-600 dark:border-l-teal-400">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Total Saldo Bank & Dompet</p>
+          <p id="banks-total-balance" class="text-2xl sm:text-3xl font-bold font-mono num-tabular text-slate-900 dark:text-slate-100 mt-1">Rp 0</p>
+          <p id="banks-count-label" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 akun aktif · Otomatis dikenali di Catat Cepat</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-banks-transfer" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+            <span>Transfer Antarbank</span>
+          </button>
+          <button type="button" id="btn-banks-add" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Bank / Dompet</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Banks Cards Grid -->
+      <div id="banks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
   </main>
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- Modal: Master Data Bank & Dompet -->
-  <div id="modal-banks" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+  <!-- Modal: Tambah / Edit Bank & Dompet -->
+  <div id="modal-bank-form" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Master Data Bank & Dompet</h3>
-        <button type="button" data-close-modal="modal-banks" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <h3 id="modal-bank-form-title" class="text-base font-bold text-slate-900 dark:text-slate-100">Tambah Bank / Dompet</h3>
+        <button type="button" data-close-modal="modal-bank-form" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Daftar bank/dompet di bawah ini dikenali otomatis oleh Asisten Chat. Jika pesan Anda tidak menyebut salah satunya, asisten akan menanyakan bank/dompet yang dipakai.
-        </p>
+      <form id="form-bank-save" class="p-5 space-y-4">
+        <input type="hidden" id="bank-edit-old-name" />
+        <div>
+          <label for="bank-form-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Bank atau Dompet Digital</label>
+          <input type="text" id="bank-form-name" required placeholder="Contoh: BCA, SeaBank, Blu, Jago, GoPay..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div id="bank-initial-balance-wrap">
+          <label for="bank-initial-balance" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Saldo Awal (Rp, opsional)</label>
+          <input type="text" inputmode="numeric" autocomplete="off" id="bank-initial-balance" value="0" placeholder="0" class="w-full px-3.5 py-2.5 text-base font-semibold bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Jika diisi lebih dari 0, otomatis tercatat sebagai pemasukan saldo awal.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-bank-form" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" id="btn-bank-form-submit" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        <form id="form-add-bank" class="flex gap-2">
-          <input type="text" id="new-bank-name" required placeholder="Tambah bank/dompet (misal: Blu, SeaBank)..." class="flex-1 px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shrink-0 transition">Tambah</button>
-        </form>
-
-        <div id="banks-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+  <!-- Modal: Tambah Saldo / Atur Saldo Bank -->
+  <div id="modal-bank-balance" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modal-bank-balance-title" class="text-base font-bold text-slate-900 dark:text-slate-100">Tambah Saldo</h3>
+          <p id="modal-bank-balance-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Akun: -</p>
+        </div>
+        <button type="button" data-close-modal="modal-bank-balance" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
+      <form id="form-bank-balance" class="p-5 space-y-4">
+        <input type="hidden" id="bank-balance-target" />
+        <input type="hidden" id="bank-balance-mode" value="topup" />
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <button type="button" id="btn-bal-mode-topup" class="py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm transition">+ Tambah Saldo</button>
+          <button type="button" id="btn-bal-mode-adjust" class="py-1.5 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">Atur Saldo Real</button>
+        </div>
+
+        <div class="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Saldo tercatat saat ini</span>
+          <span id="bank-balance-current-display" class="text-sm font-bold font-mono num-tabular text-slate-900 dark:text-slate-100">Rp 0</span>
+        </div>
+
+        <div>
+          <label id="bank-balance-amount-label" for="bank-balance-amount" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal Tambahan (Rp)</label>
+          <input type="text" inputmode="numeric" autocomplete="off" id="bank-balance-amount" required placeholder="Contoh: 500.000" class="w-full px-3.5 py-2.5 text-base font-semibold bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p id="bank-balance-diff-hint" class="hidden text-xs font-medium mt-1.5"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="bank-balance-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal</label>
+            <input type="date" id="bank-balance-date" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="bank-balance-note" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan (opsional)</label>
+            <input type="text" id="bank-balance-note" placeholder="Misal: Isi saldo / Saldo awal" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-bank-balance" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" id="btn-bank-balance-submit" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold transition">Simpan Saldo</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1290,6 +1371,18 @@
           if (error) throw error;
         } catch (err) {
           showToast('Gagal hapus bank di Cloud');
+        }
+      }
+
+      async function cloudRenameBank(oldName, newName) {
+        if (!sb || !currentUser) return;
+        try {
+          const { error: wErr } = await sb.from('wallets').update({ name: newName }).eq('user_id', currentUser.id).eq('name', oldName);
+          if (wErr) throw wErr;
+          await sb.from('transactions').update({ wallet: newName }).eq('user_id', currentUser.id).eq('wallet', oldName);
+          await sb.from('transactions').update({ to_wallet: newName }).eq('user_id', currentUser.id).eq('to_wallet', oldName);
+        } catch (err) {
+          showToast('Gagal ubah nama bank di Cloud');
         }
       }
 
@@ -2108,19 +2201,83 @@
         transferWallet.innerHTML = optionsHtml;
       }
 
-      function renderBanksModalList() {
-        const container = document.getElementById('banks-list');
-        container.innerHTML = state.banks.map(bank => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
-            <div class="flex items-center gap-2">
-              <i data-lucide="credit-card" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-              <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${escapeHtml(bank)}</span>
+      function getBankAccentColor(name) {
+        const lower = (name || '').toLowerCase();
+        if (lower.includes('bca')) return '#2563eb';
+        if (lower.includes('mandiri')) return '#d97706';
+        if (lower.includes('bni')) return '#ea580c';
+        if (lower.includes('bri')) return '#0284c7';
+        if (lower.includes('gopay')) return '#059669';
+        if (lower.includes('ovo')) return '#7c3aed';
+        if (lower.includes('dana')) return '#0ea5e9';
+        if (lower.includes('shopee')) return '#f97316';
+        if (lower.includes('jago')) return '#eab308';
+        if (lower.includes('seabank')) return '#f97316';
+        if (lower.includes('blu')) return '#06b6d4';
+        if (lower.includes('tunai') || lower.includes('cash')) return '#64748b';
+        const palette = ['#0f766e', '#2563eb', '#7c3aed', '#d97706', '#059669', '#e11d48', '#0284c7'];
+        let hash = 0;
+        for (let i = 0; i < lower.length; i++) hash = (hash * 31 + lower.charCodeAt(i)) % palette.length;
+        return palette[Math.abs(hash) % palette.length];
+      }
+
+      function renderBanksView() {
+        const grid = document.getElementById('banks-grid');
+        if (!grid) return;
+        const { bankBalances } = calculateTotals();
+        const total = state.banks.reduce((sum, b) => sum + (bankBalances[b] || 0), 0);
+
+        const totalEl = document.getElementById('banks-total-balance');
+        const countEl = document.getElementById('banks-count-label');
+        if (totalEl) totalEl.textContent = formatIDR(total);
+        if (countEl) countEl.textContent = `${state.banks.length} akun aktif · Otomatis dikenali di Catat Cepat`;
+
+        grid.innerHTML = state.banks.map(bank => {
+          const bal = bankBalances[bank] || 0;
+          const color = getBankAccentColor(bank);
+          const txCount = state.transactions.filter(t => t.wallet === bank || t.toWallet === bank).length;
+          const balClass = bal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100';
+          return `
+            <div class="card overflow-hidden flex flex-col justify-between">
+              <div class="h-1 w-full" style="background-color: ${color};"></div>
+              <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color};"></span>
+                      <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(bank)}</h4>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-action="edit-bank" data-bank="${escapeHtml(bank)}" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Ubah Nama">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" data-action="delete-bank" data-bank="${escapeHtml(bank)}" class="p-1.5 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition ${state.banks.length <= 1 ? 'opacity-40 cursor-not-allowed' : ''}" ${state.banks.length <= 1 ? 'disabled' : ''} title="Hapus Bank">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-xl font-bold font-mono num-tabular ${balClass} mt-3">${formatIDR(bal)}</p>
+                  <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">${txCount} transaksi tercatat</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <button type="button" data-action="topup-bank" data-bank="${escapeHtml(bank)}" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-500/25 transition flex items-center justify-center gap-1">
+                    <i data-lucide="plus" class="w-3 h-3"></i>
+                    <span>Saldo</span>
+                  </button>
+                  <button type="button" data-action="adjust-bank" data-bank="${escapeHtml(bank)}" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition flex items-center justify-center gap-1">
+                    <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+                    <span>Atur</span>
+                  </button>
+                  <button type="button" data-action="transfer-from-bank" data-bank="${escapeHtml(bank)}" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/25 transition flex items-center justify-center gap-1">
+                    <i data-lucide="arrow-right-left" class="w-3 h-3"></i>
+                    <span>Transfer</span>
+                  </button>
+                </div>
+              </div>
             </div>
-            <button type="button" data-action="delete-bank" data-bank="${escapeHtml(bank)}" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition ${state.banks.length <= 1 ? 'opacity-40 cursor-not-allowed' : ''}" ${state.banks.length <= 1 ? 'disabled' : ''} title="Hapus">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2229,6 +2386,7 @@
         renderTransactions();
         renderSavings();
         renderBudgets();
+        renderBanksView();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2409,16 +2567,20 @@
 
       function renderDashboardBankBalances() {
         const container = document.getElementById('dashboard-bank-balances');
+        if (!container) return;
         const { bankBalances } = calculateTotals();
-        const entries = state.banks.map(name => [name, bankBalances[name] || 0]);
-
-        container.innerHTML = entries.map(([name, bal]) => {
-          const balClass = bal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100';
+        container.innerHTML = state.banks.map(bank => {
+          const bal = bankBalances[bank] || 0;
+          const color = getBankAccentColor(bank);
+          const colorCls = bal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100';
           return `
-            <div class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between">
-              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">${escapeHtml(name)}</span>
-              <span class="text-sm font-bold ${balClass} mt-0.5 truncate">${formatIDR(bal)}</span>
-            </div>
+            <button type="button" data-action="goto-banks-tab" class="text-left px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/50 dark:hover:border-teal-500/40 transition flex flex-col justify-between">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${color};"></span>
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">${escapeHtml(bank)}</span>
+              </div>
+              <span class="text-sm font-bold font-mono num-tabular ${colorCls} mt-1 truncate">${formatIDR(bal)}</span>
+            </button>
           `;
         }).join('');
       }
@@ -2761,7 +2923,7 @@
 
       function switchTab(tab) {
         activeTab = tab;
-        const views = ['dashboard', 'transactions', 'savings', 'budgets'];
+        const views = ['dashboard', 'transactions', 'savings', 'budgets', 'banks'];
         views.forEach(v => {
           document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
         });
@@ -2774,15 +2936,17 @@
           dashboard: ['Ringkasan Keuangan', 'Pantau arus kas, saldo aktif, dan progres tabungan Anda.'],
           transactions: ['Riwayat Transaksi', 'Kelola seluruh catatan pemasukan, pengeluaran, dan mutasi tabungan.'],
           savings: ['Target Tabungan', 'Sisihkan dana secara terarah untuk setiap tujuan finansial Anda.'],
-          budgets: ['Anggaran Bulanan', 'Tetapkan batas pengeluaran per kategori agar keuangan tetap terkendali.']
+          budgets: ['Anggaran Bulanan', 'Tetapkan batas pengeluaran per kategori agar keuangan tetap terkendali.'],
+          banks: ['Bank & Dompet', 'Kelola akun bank & e-wallet, tambah saldo langsung, atau sesuaikan saldo real Anda.']
         };
         document.getElementById('view-title').textContent = titles[tab][0];
         document.getElementById('view-subtitle').textContent = titles[tab][1];
 
         const periodSelectWrap = document.getElementById('global-month-select').parentElement;
-        periodSelectWrap.classList.toggle('hidden', tab === 'transactions' || tab === 'savings');
+        periodSelectWrap.classList.toggle('hidden', tab === 'transactions' || tab === 'savings' || tab === 'banks');
 
         if (tab === 'dashboard') renderDashboard();
+        if (tab === 'banks') renderBanksView();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2824,31 +2988,223 @@
         if (window.lucide) lucide.createIcons();
       });
 
-      // Master Banks Modal
-      function openBanksModal() {
-        renderBanksModalList();
-        openModal('modal-banks');
-      }
-      document.getElementById('btn-open-banks').addEventListener('click', openBanksModal);
-      document.getElementById('btn-manage-banks-inline').addEventListener('click', openBanksModal);
+      // Bank & Dompet Tab Handlers
+      function openAddBankForm(editBankName = '') {
+        const titleEl = document.getElementById('modal-bank-form-title');
+        const oldNameEl = document.getElementById('bank-edit-old-name');
+        const nameEl = document.getElementById('bank-form-name');
+        const initWrap = document.getElementById('bank-initial-balance-wrap');
+        const initInput = document.getElementById('bank-initial-balance');
+        const submitBtn = document.getElementById('btn-bank-form-submit');
 
-      document.getElementById('form-add-bank').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('new-bank-name');
-        const name = input.value.trim();
-        if (!name) return;
-        if (state.banks.some(b => b.toLowerCase() === name.toLowerCase())) {
-          showToast(`"${name}" sudah terdaftar di Master Bank`);
+        if (editBankName) {
+          titleEl.textContent = 'Ubah Nama Bank / Dompet';
+          oldNameEl.value = editBankName;
+          nameEl.value = editBankName;
+          initWrap.classList.add('hidden');
+          setFormattedInputValue(initInput, 0);
+          submitBtn.textContent = 'Simpan Perubahan';
+        } else {
+          titleEl.textContent = 'Tambah Bank / Dompet';
+          oldNameEl.value = '';
+          nameEl.value = '';
+          initWrap.classList.remove('hidden');
+          setFormattedInputValue(initInput, 0);
+          submitBtn.textContent = 'Tambah Akun';
+        }
+        openModal('modal-bank-form');
+        setTimeout(() => nameEl.focus(), 50);
+      }
+
+      function setBankBalanceMode(mode) {
+        document.getElementById('bank-balance-mode').value = mode;
+        const bank = document.getElementById('bank-balance-target').value;
+        const { bankBalances } = calculateTotals();
+        const curBal = bankBalances[bank] || 0;
+
+        const btnTopup = document.getElementById('btn-bal-mode-topup');
+        const btnAdjust = document.getElementById('btn-bal-mode-adjust');
+        const titleEl = document.getElementById('modal-bank-balance-title');
+        const labelEl = document.getElementById('bank-balance-amount-label');
+        const amtInput = document.getElementById('bank-balance-amount');
+        const noteInput = document.getElementById('bank-balance-note');
+        const diffHint = document.getElementById('bank-balance-diff-hint');
+
+        const activeCls = 'py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm transition';
+        const idleCls = 'py-1.5 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition';
+
+        if (mode === 'topup') {
+          btnTopup.className = activeCls;
+          btnAdjust.className = idleCls;
+          titleEl.textContent = 'Tambah Saldo';
+          labelEl.textContent = 'Nominal Tambahan (Rp)';
+          amtInput.placeholder = 'Contoh: 500.000';
+          noteInput.placeholder = 'Misal: Isi saldo / Saldo awal';
+          diffHint.classList.add('hidden');
+          setFormattedInputValue(amtInput, '');
+        } else {
+          btnTopup.className = idleCls;
+          btnAdjust.className = activeCls;
+          titleEl.textContent = 'Atur Saldo Real';
+          labelEl.textContent = 'Saldo Sebenarnya di Akun Ini (Rp)';
+          amtInput.placeholder = 'Masukkan saldo aktual';
+          noteInput.placeholder = 'Misal: Penyesuaian saldo';
+          setFormattedInputValue(amtInput, Math.max(0, curBal));
+          updateAdjustDiffHint();
+        }
+      }
+
+      function updateAdjustDiffHint() {
+        const mode = document.getElementById('bank-balance-mode').value;
+        const diffHint = document.getElementById('bank-balance-diff-hint');
+        if (mode !== 'adjust') {
+          diffHint.classList.add('hidden');
           return;
         }
-        state.banks.push(name);
-        if (currentUser) cloudAddBank(name); else saveState();
-        input.value = '';
-        populateWalletDropdowns();
-        renderBanksModalList();
-        renderDashboardBankBalances();
-        if (pendingChatTx) renderChatMessages();
-        showToast(`"${name}" ditambahkan ke Master Bank`);
+        const bank = document.getElementById('bank-balance-target').value;
+        const { bankBalances } = calculateTotals();
+        const curBal = bankBalances[bank] || 0;
+        const targetBal = parseFormattedNumber(document.getElementById('bank-balance-amount').value);
+        const diff = targetBal - curBal;
+        diffHint.classList.remove('hidden');
+        if (diff === 0) {
+          diffHint.textContent = 'Saldo sudah sama dengan catatan saat ini.';
+          diffHint.className = 'text-xs font-medium mt-1.5 text-slate-500 dark:text-slate-400';
+        } else if (diff > 0) {
+          diffHint.textContent = `Akan mencatat penyesuaian masuk +${formatIDR(diff)}`;
+          diffHint.className = 'text-xs font-medium mt-1.5 text-emerald-600 dark:text-emerald-400';
+        } else {
+          diffHint.textContent = `Akan mencatat penyesuaian keluar -${formatIDR(Math.abs(diff))}`;
+          diffHint.className = 'text-xs font-medium mt-1.5 text-rose-600 dark:text-rose-400';
+        }
+      }
+
+      function openBankBalanceModal(bank, mode = 'topup') {
+        const { bankBalances } = calculateTotals();
+        const curBal = bankBalances[bank] || 0;
+        document.getElementById('bank-balance-target').value = bank;
+        document.getElementById('modal-bank-balance-sub').textContent = `Akun: ${bank}`;
+        document.getElementById('bank-balance-current-display').textContent = formatIDR(curBal);
+        document.getElementById('bank-balance-date').value = getTodayISO();
+        document.getElementById('bank-balance-note').value = '';
+        setBankBalanceMode(mode);
+        openModal('modal-bank-balance');
+        setTimeout(() => document.getElementById('bank-balance-amount').focus(), 50);
+      }
+
+      document.getElementById('btn-banks-add').addEventListener('click', () => openAddBankForm(''));
+      document.getElementById('btn-banks-transfer').addEventListener('click', () => {
+        document.getElementById('btn-add-tx-header').click();
+        setTxModalType('transfer');
+      });
+      document.getElementById('btn-bal-mode-topup').addEventListener('click', () => setBankBalanceMode('topup'));
+      document.getElementById('btn-bal-mode-adjust').addEventListener('click', () => setBankBalanceMode('adjust'));
+      document.getElementById('bank-balance-amount').addEventListener('input', updateAdjustDiffHint);
+
+      document.getElementById('form-bank-save').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const oldName = document.getElementById('bank-edit-old-name').value.trim();
+        const newName = document.getElementById('bank-form-name').value.trim();
+        if (!newName) return;
+
+        if (oldName) {
+          if (oldName.toLowerCase() !== newName.toLowerCase() && state.banks.some(b => b.toLowerCase() === newName.toLowerCase())) {
+            showToast(`"${newName}" sudah terdaftar`);
+            return;
+          }
+          const idx = state.banks.indexOf(oldName);
+          if (idx !== -1) state.banks[idx] = newName;
+          state.transactions.forEach(t => {
+            if (t.wallet === oldName) t.wallet = newName;
+            if (t.toWallet === oldName) t.toWallet = newName;
+          });
+          if (currentUser) cloudRenameBank(oldName, newName); else saveState();
+          closeModal('modal-bank-form');
+          renderAll();
+          showToast(`Nama bank diubah menjadi "${newName}"`);
+        } else {
+          if (state.banks.some(b => b.toLowerCase() === newName.toLowerCase())) {
+            showToast(`"${newName}" sudah terdaftar di Bank & Dompet`);
+            return;
+          }
+          state.banks.push(newName);
+          if (currentUser) cloudAddBank(newName); else saveState();
+
+          const initialBal = parseFormattedNumber(document.getElementById('bank-initial-balance').value);
+          if (initialBal > 0) {
+            const initTx = {
+              id: generateId('t'),
+              type: 'income',
+              amount: initialBal,
+              category: 'Lainnya',
+              wallet: newName,
+              date: getTodayISO(),
+              note: `Saldo awal ${newName}`,
+              createdAt: Date.now()
+            };
+            state.transactions.unshift(initTx);
+            if (currentUser) cloudUpsertTx(initTx); else saveState();
+          }
+          closeModal('modal-bank-form');
+          renderAll();
+          if (pendingChatTx) renderChatMessages();
+          showToast(initialBal > 0 ? `"${newName}" ditambahkan dengan saldo ${formatIDR(initialBal)}` : `"${newName}" ditambahkan ke Bank & Dompet`);
+        }
+      });
+
+      document.getElementById('form-bank-balance').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bank = document.getElementById('bank-balance-target').value;
+        const mode = document.getElementById('bank-balance-mode').value;
+        const amountInput = parseFormattedNumber(document.getElementById('bank-balance-amount').value);
+        const date = document.getElementById('bank-balance-date').value || getTodayISO();
+        const noteRaw = document.getElementById('bank-balance-note').value.trim();
+
+        if (mode === 'topup') {
+          if (!amountInput || amountInput <= 0) {
+            showToast('Masukkan nominal saldo lebih dari 0');
+            return;
+          }
+          const tx = {
+            id: generateId('t'),
+            type: 'income',
+            amount: amountInput,
+            category: 'Lainnya',
+            wallet: bank,
+            date,
+            note: noteRaw || `Tambah saldo ${bank}`,
+            createdAt: Date.now()
+          };
+          state.transactions.unshift(tx);
+          if (currentUser) cloudUpsertTx(tx); else saveState();
+          closeModal('modal-bank-balance');
+          renderAll();
+          showToast(`+${formatIDR(amountInput)} ditambahkan ke ${bank}`);
+        } else {
+          const { bankBalances } = calculateTotals();
+          const curBal = bankBalances[bank] || 0;
+          const diff = amountInput - curBal;
+          if (diff === 0) {
+            closeModal('modal-bank-balance');
+            showToast(`Saldo ${bank} sudah sesuai`);
+            return;
+          }
+          const tx = {
+            id: generateId('t'),
+            type: diff > 0 ? 'income' : 'expense',
+            amount: Math.abs(diff),
+            category: 'Lainnya',
+            wallet: bank,
+            date,
+            note: noteRaw || `Penyesuaian saldo ${bank}`,
+            createdAt: Date.now()
+          };
+          state.transactions.unshift(tx);
+          if (currentUser) cloudUpsertTx(tx); else saveState();
+          closeModal('modal-bank-balance');
+          renderAll();
+          showToast(`Saldo ${bank} disesuaikan menjadi ${formatIDR(amountInput)}`);
+        }
       });
 
       // Navigation tabs
@@ -3240,16 +3596,31 @@
             renderChatMessages();
             showToast('Transaksi dibatalkan');
           }
+        } else if (action === 'goto-banks-tab') {
+          switchTab('banks');
+        } else if (action === 'edit-bank') {
+          openAddBankForm(btn.dataset.bank);
+        } else if (action === 'topup-bank') {
+          openBankBalanceModal(btn.dataset.bank, 'topup');
+        } else if (action === 'adjust-bank') {
+          openBankBalanceModal(btn.dataset.bank, 'adjust');
+        } else if (action === 'transfer-from-bank') {
+          const bank = btn.dataset.bank;
+          document.getElementById('btn-add-tx-header').click();
+          setTxModalType('transfer');
+          document.getElementById('tx-wallet').value = bank;
+          const otherBank = state.banks.find(b => b !== bank);
+          if (otherBank) document.getElementById('tx-to-wallet').value = otherBank;
         } else if (action === 'delete-bank') {
           const bank = btn.dataset.bank;
           if (state.banks.length <= 1) return;
           state.banks = state.banks.filter(b => b !== bank);
           if (currentUser) cloudDeleteBank(bank); else saveState();
           populateWalletDropdowns();
-          renderBanksModalList();
+          renderBanksView();
           renderDashboardBankBalances();
           if (pendingChatTx) renderChatMessages();
-          showToast(`"${bank}" dihapus dari Master Bank`);
+          showToast(`"${bank}" dihapus dari Bank & Dompet`);
         } else if (action === 'edit-tx') {
           const tx = state.transactions.find(t => t.id === id);
           if (!tx) return;
@@ -3598,7 +3969,7 @@
       }
 
       // Attach thousand-separator formatters (.)
-      ['tx-amount', 'tx-admin-fee', 'goal-target', 'goal-current', 'transfer-amount', 'budget-limit-input']
+      ['tx-amount', 'tx-admin-fee', 'goal-target', 'goal-current', 'transfer-amount', 'budget-limit-input', 'bank-initial-balance', 'bank-balance-amount']
         .forEach(id => attachThousandFormatter(document.getElementById(id)));
 
       // Initialize
