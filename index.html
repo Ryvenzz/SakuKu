@@ -1348,8 +1348,10 @@
 
       function finalizeChatTransaction(txObj, bankName, toBankName) {
         const isTransfer = txObj.type === 'transfer';
+        const nowTs = Date.now();
         const newTx = {
-          id: 'tx_' + Date.now(),
+          id: 'tx_' + nowTs,
+          createdAt: nowTs,
           type: txObj.type,
           amount: txObj.amount,
           category: isTransfer ? 'Transfer Antarbank' : txObj.category,
@@ -1959,9 +1961,28 @@
         }).join('');
       }
 
+      function getTxTimestamp(tx, fallbackIndex) {
+        if (typeof tx.createdAt === 'number') return tx.createdAt;
+        if (tx.id && /^tx_(\d{10,})$/.test(tx.id)) {
+          return parseInt(tx.id.slice(3), 10);
+        }
+        return fallbackIndex;
+      }
+
+      function sortTransactionsNewestFirst(list) {
+        return list
+          .map((tx, idx) => ({ tx, idx }))
+          .sort((a, b) => {
+            const dateCmp = (b.tx.date || '').localeCompare(a.tx.date || '');
+            if (dateCmp !== 0) return dateCmp;
+            return getTxTimestamp(b.tx, b.idx) - getTxTimestamp(a.tx, a.idx);
+          })
+          .map(item => item.tx);
+      }
+
       function renderDashboardRecentTx() {
         const container = document.getElementById('dashboard-recent-tx');
-        const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+        const sorted = sortTransactionsNewestFirst(state.transactions).slice(0, 5);
         if (sorted.length === 0) {
           container.innerHTML = `<p class="text-sm text-slate-400 py-6 text-center">Belum ada transaksi tercatat.</p>`;
           return;
@@ -2004,7 +2025,7 @@
         const filterCat = document.getElementById('tx-filter-category').value;
         const filterMonth = document.getElementById('tx-filter-month').value;
 
-        const filtered = state.transactions.filter(t => {
+        const filtered = sortTransactionsNewestFirst(state.transactions.filter(t => {
           if (filterType === 'income' && t.type !== 'income') return false;
           if (filterType === 'expense' && t.type !== 'expense') return false;
           if (filterType === 'transfer' && t.type !== 'transfer') return false;
@@ -2016,7 +2037,7 @@
             if (!hay.includes(query)) return false;
           }
           return true;
-        }).sort((a, b) => b.date.localeCompare(a.date));
+        }));
 
         const sumIn = filtered.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
         const sumOut = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2435,8 +2456,10 @@
           }
           showToast('Transaksi berhasil diperbarui');
         } else {
+          const nowTs = Date.now();
           state.transactions.push({
-            id: 'tx_' + Date.now(),
+            id: 'tx_' + nowTs,
+            createdAt: nowTs,
             type,
             amount,
             category,
@@ -2559,8 +2582,10 @@
 
         if (mode === 'deposit') {
           goal.current = (Number(goal.current) || 0) + amount;
+          const nowTs = Date.now();
           state.transactions.push({
-            id: 'tx_' + Date.now(),
+            id: 'tx_' + nowTs,
+            createdAt: nowTs,
             type: 'saving_deposit',
             amount,
             category: 'Tabungan',
@@ -2572,8 +2597,10 @@
           showToast(`Berhasil setor ${formatIDR(amount)} ke ${goal.name}`);
         } else {
           goal.current = Math.max(0, (Number(goal.current) || 0) - amount);
+          const nowTs = Date.now();
           state.transactions.push({
-            id: 'tx_' + Date.now(),
+            id: 'tx_' + nowTs,
+            createdAt: nowTs,
             type: 'saving_withdraw',
             amount,
             category: 'Tabungan',
