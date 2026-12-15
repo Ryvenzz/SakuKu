@@ -246,6 +246,9 @@
           <button type="button" data-chat-example="transfer 500rb dari BCA ke GoPay" class="text-[11px] px-2.5 py-1 rounded-md border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700 transition">
             transfer 500rb BCA ke GoPay
           </button>
+          <button type="button" data-chat-example="keluar makan 25k bensin 10k pakai GoPay" class="text-[11px] px-2.5 py-1 rounded-md border border-teal-200/80 dark:border-teal-500/30 bg-teal-50/70 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-500/20 transition">
+            keluar makan 25k bensin 10k
+          </button>
         </div>
       </div>
 
@@ -323,6 +326,21 @@
         </div>
       </div>
 
+      <!-- Tagihan & Jadwal Mendatang (Auto-Hide when empty) -->
+      <div id="dashboard-recurring-card" class="hidden card overflow-hidden">
+        <div class="h-0.5 w-full bg-amber-500"></div>
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Tagihan & Jadwal Mendatang</h3>
+            <p id="dashboard-recurring-sub" class="text-xs text-slate-500 dark:text-slate-400 font-mono num-tabular mt-0.5"></p>
+          </div>
+          <button type="button" id="btn-goto-recurring" class="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Kelola
+          </button>
+        </div>
+        <div id="dashboard-recurring-list" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+      </div>
+
       <!-- Saldo per Bank & Dompet -->
       <div class="card p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
@@ -394,6 +412,21 @@
 
     <!-- ==================== VIEW 2: TRANSACTIONS ==================== -->
     <section id="view-transactions" class="hidden space-y-5">
+      <!-- Sub-tabs inside Transaksi -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <button type="button" id="btn-tx-subtab-history" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm transition">
+            Riwayat Transaksi
+          </button>
+          <button type="button" id="btn-tx-subtab-recurring" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-1.5 transition">
+            <span>Tagihan Rutin</span>
+            <span id="badge-recurring-due" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-view A: Riwayat Transaksi -->
+      <div id="tx-subview-history" class="space-y-5">
       <!-- Filter Bar -->
       <div class="card p-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -457,6 +490,27 @@
           <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Tidak ada transaksi ditemukan</p>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ubah filter pencarian atau catat transaksi baru.</p>
         </div>
+      </div>
+      </div>
+
+      <!-- Sub-view B: Tagihan Rutin -->
+      <div id="tx-subview-recurring" class="hidden space-y-5">
+        <div class="card p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-amber-500">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Estimasi Rutin Bulanan (Aktif)</p>
+            <div class="flex flex-wrap items-baseline gap-4 mt-1">
+              <p id="rec-monthly-expense" class="text-xl sm:text-2xl font-bold font-mono num-tabular text-rose-600 dark:text-rose-400">Rp 0</p>
+              <p id="rec-monthly-income" class="text-sm font-semibold font-mono num-tabular text-emerald-700 dark:text-emerald-400 hidden">+Rp 0 masuk</p>
+            </div>
+            <p id="rec-summary-count" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 jadwal aktif · Kartu pengingat di Ringkasan otomatis sembunyi jika belum masuk H-N</p>
+          </div>
+          <button type="button" id="btn-add-recurring" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Jadwal Rutin</span>
+          </button>
+        </div>
+
+        <div id="recurring-list" class="space-y-3"></div>
       </div>
     </section>
 
@@ -963,6 +1017,117 @@
     </div>
   </div>
 
+  <!-- Modal: Tambah / Edit Jadwal Rutin -->
+  <div id="modal-recurring" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-rec-title" class="text-base font-bold text-slate-900 dark:text-slate-100">Tambah Jadwal Rutin</h3>
+        <button type="button" data-close-modal="modal-recurring" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-recurring" class="p-5 space-y-4">
+        <input type="hidden" id="rec-id" />
+        <input type="hidden" id="rec-type" value="expense" />
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <button type="button" id="btn-rec-type-expense" class="py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition">Pengeluaran / Tagihan</button>
+          <button type="button" id="btn-rec-type-income" class="py-1.5 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">Pemasukan Rutin</button>
+        </div>
+
+        <div>
+          <label for="rec-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Tagihan / Jadwal</label>
+          <input type="text" id="rec-name" required placeholder="Contoh: Internet WiFi, Langganan AI, Kos..." class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div>
+          <label for="rec-amount" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal (Rp)</label>
+          <input type="text" inputmode="numeric" autocomplete="off" id="rec-amount" required placeholder="Contoh: 350.000" class="w-full px-3.5 py-2.5 text-base font-semibold bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rec-category" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kategori</label>
+            <select id="rec-category" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+          </div>
+          <div>
+            <label for="rec-wallet" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Bank / Dompet Default</label>
+            <select id="rec-wallet" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rec-frequency" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Siklus</label>
+            <select id="rec-frequency" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="monthly">Bulanan</option>
+              <option value="weekly">Mingguan</option>
+              <option value="yearly">Tahunan</option>
+            </select>
+          </div>
+          <div>
+            <label for="rec-next-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jatuh Tempo Berikutnya</label>
+            <input type="date" id="rec-next-date" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="rec-remind-days" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Ingatkan H-... hari sebelumnya</label>
+          <input type="text" inputmode="numeric" autocomplete="off" id="rec-remind-days" required value="7" placeholder="Contoh: 7, 3, 2, atau 0 (hari-H)" class="w-full px-3.5 py-2 text-sm font-mono num-tabular bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Isi angka bebas (misal 3 untuk H-3, atau 0 agar muncul tepat di hari-H).</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-recurring" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" id="btn-rec-submit" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold transition">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Catat Tagihan Rutin -->
+  <div id="modal-rec-pay" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Catat Tagihan Rutin</h3>
+          <p id="rec-pay-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">-</p>
+        </div>
+        <button type="button" data-close-modal="modal-rec-pay" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-rec-pay" class="p-5 space-y-4">
+        <input type="hidden" id="rec-pay-id" />
+        <div class="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+          Setelah dicatat, jatuh tempo berikutnya otomatis maju ke <strong id="rec-pay-next-preview" class="text-slate-900 dark:text-slate-100">-</strong>.
+        </div>
+
+        <div>
+          <label for="rec-pay-amount" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal Aktual (Rp)</label>
+          <input type="text" inputmode="numeric" autocomplete="off" id="rec-pay-amount" required class="w-full px-3.5 py-2.5 text-base font-semibold bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Bisa diubah jika nominal bulan ini sedikit berbeda.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rec-pay-wallet" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Bank / Dompet</label>
+            <select id="rec-pay-wallet" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+          </div>
+          <div>
+            <label for="rec-pay-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Catat</label>
+            <input type="date" id="rec-pay-date" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-rec-pay" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold transition">Catat & Majukan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
     <div class="bg-slate-900 dark:bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5 max-w-xs">
@@ -1087,6 +1252,7 @@
         return {
           banks: [...DEFAULT_BANKS],
           expenseCategories: DEFAULT_EXPENSE_CATEGORIES.map(c => ({ ...c })),
+          recurring: [],
           transactions: [
             // Desember 2026
             { id: 'tx_101', type: 'income', amount: 11500000, category: 'Gaji', wallet: 'BCA', date: '2026-12-01', note: 'Gaji bulanan Desember' },
@@ -1174,6 +1340,7 @@
               if (!Array.isArray(parsed.expenseCategories) || parsed.expenseCategories.length === 0) {
                 parsed.expenseCategories = DEFAULT_EXPENSE_CATEGORIES.map(c => ({ ...c }));
               }
+              if (!Array.isArray(parsed.recurring)) parsed.recurring = [];
               return parsed;
             }
           }
@@ -1226,11 +1393,12 @@
         if (!sb || !currentUser || cloudSyncing) return;
         cloudSyncing = true;
         try {
-          const [wRes, cRes, gRes, tRes] = await Promise.all([
+          const [wRes, cRes, gRes, tRes, rRes] = await Promise.all([
             sb.from('wallets').select('*').order('sort_order', { ascending: true }),
             sb.from('categories').select('*').order('sort_order', { ascending: true }),
             sb.from('savings_goals').select('*').order('created_at', { ascending: true }),
-            sb.from('transactions').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false })
+            sb.from('transactions').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false }),
+            sb.from('recurring_transactions').select('*').order('next_due_date', { ascending: true })
           ]);
 
           if (wRes.error || cRes.error || gRes.error || tRes.error) {
@@ -1265,7 +1433,21 @@
           const budgetsMap = {};
           categories.forEach(c => { budgetsMap[c.name] = Number(c.monthly_limit) || 0; });
 
+          const recurringRows = (!rRes.error && Array.isArray(rRes.data)) ? rRes.data : [];
+
           state = {
+            recurring: recurringRows.map(r => ({
+              id: r.id,
+              type: r.type === 'income' ? 'income' : 'expense',
+              name: r.name,
+              amount: Number(r.amount) || 0,
+              category: r.category || 'Lainnya',
+              wallet: r.wallet || (wallets[0] ? wallets[0].name : 'Tunai'),
+              frequency: r.frequency || 'monthly',
+              nextDueDate: r.next_due_date || getTodayISO(),
+              remindDaysBefore: Number.isFinite(Number(r.remind_days_before)) ? Number(r.remind_days_before) : 7,
+              isActive: r.is_active !== false
+            })),
             banks: wallets.map(w => w.name),
             expenseCategories: categories.map(c => ({ id: c.name, icon: c.icon || 'tag', color: c.color || '#10b981' })),
             budgets: budgetsMap,
@@ -1371,6 +1553,46 @@
           if (error) throw error;
         } catch (err) {
           showToast('Gagal hapus bank di Cloud');
+        }
+      }
+
+      async function cloudUpsertRecurring(rule) {
+        if (!sb || !currentUser) return null;
+        try {
+          const payload = {
+            user_id: currentUser.id,
+            type: rule.type,
+            name: rule.name,
+            amount: rule.amount,
+            category: rule.category,
+            wallet: rule.wallet,
+            frequency: rule.frequency,
+            next_due_date: rule.nextDueDate,
+            remind_days_before: rule.remindDaysBefore,
+            is_active: rule.isActive !== false
+          };
+          if (isUuid(rule.id)) {
+            const { error } = await sb.from('recurring_transactions').update(payload).eq('id', rule.id).eq('user_id', currentUser.id);
+            if (error) throw error;
+            return rule;
+          } else {
+            const { data, error } = await sb.from('recurring_transactions').insert(payload).select().single();
+            if (error) throw error;
+            return data;
+          }
+        } catch (err) {
+          showToast('Gagal simpan jadwal rutin ke Cloud');
+          return null;
+        }
+      }
+
+      async function cloudDeleteRecurring(id) {
+        if (!sb || !currentUser || !isUuid(id)) return;
+        try {
+          const { error } = await sb.from('recurring_transactions').delete().eq('id', id).eq('user_id', currentUser.id);
+          if (error) throw error;
+        } catch (err) {
+          showToast('Gagal hapus jadwal rutin di Cloud');
         }
       }
 
@@ -1832,6 +2054,95 @@
         return null;
       }
 
+      function stripDateAndTypeForMulti(text) {
+        const monthKeys = Object.keys(MONTH_LOOKUP).join('|');
+        return text
+          .replace(new RegExp(`(?:tgl|tanggal)?\\s*\\d{1,2}\\s+(?:${monthKeys})(?:\\s+\\d{4})?`, 'gi'), ' ')
+          .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/g, ' ')
+          .replace(/\b(hari ini|kemarin lusa|kemarin|\d+\s*hari\s*(?:yg\s*|yang\s*)?lalu)\b/gi, ' ')
+          .replace(/\b(keluar|pengeluaran|masuk|pemasukan)\b/gi, ' ');
+      }
+
+      function extractAllAmounts(text) {
+        const amountRe = /(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(juta|jt|ribu|rb|k)?\b/gi;
+        const results = [];
+        let match;
+        while ((match = amountRe.exec(text)) !== null) {
+          const rawNum = match[1];
+          const unit = (match[2] || '').toLowerCase();
+          let val = 0;
+          if (/^\d{1,3}(\.\d{3})+$/.test(rawNum)) {
+            val = parseFloat(rawNum.replace(/\./g, ''));
+          } else if (/^\d{1,3}(,\d{3})+$/.test(rawNum)) {
+            val = parseFloat(rawNum.replace(/,/g, ''));
+          } else {
+            val = parseFloat(rawNum.replace(',', '.'));
+          }
+          if (unit === 'juta' || unit === 'jt') {
+            if (val < 1000) val *= 1000000;
+          } else if (unit === 'ribu' || unit === 'rb' || unit === 'k') {
+            if (val < 10000) val *= 1000;
+          }
+          if (val >= 100) {
+            results.push({
+              amount: Math.round(val),
+              start: match.index,
+              end: match.index + match[0].length
+            });
+          }
+        }
+        return results;
+      }
+
+      function parseMultiChatTransactions(text, type, date) {
+        const body = stripDateAndTypeForMulti(text);
+        const matches = extractAllAmounts(body);
+        if (matches.length < 2) return null;
+
+        // Detect shared bank across the whole sentence (e.g. trailing "pakai GoPay")
+        const tailText = body.slice(matches[matches.length - 1].end);
+        const tailBank = findBankInText(tailText);
+        const globalBank = tailBank || findBankInText(body);
+
+        const buildItem = (segText, amount) => {
+          const localBank = findBankInText(segText);
+          const bank = localBank || globalBank || null;
+          const cleanSeg = segText.replace(/\b(dan|serta|sama)\b/gi, ' ').replace(/[&+;]/g, ' ');
+          const category = inferCategory(type, cleanSeg);
+          const note = extractCleanNote(cleanSeg, type, bank);
+          return { type, amount, category, date, note, bank };
+        };
+
+        // Strategy A: Explicit delimiters (comma, semicolon, newline) when count matches
+        const commaChunks = body.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        if (commaChunks.length === matches.length && commaChunks.every(c => extractAllAmounts(c).length === 1)) {
+          return commaChunks.map(chunk => {
+            const amt = extractAllAmounts(chunk)[0].amount;
+            return buildItem(chunk, amt);
+          });
+        }
+
+        // Strategy B: Comma-free or mixed phrasing ("makan 25k bensin 10k" OR "25k makan 10k bensin")
+        const rawPrefix = body.slice(0, matches[0].start);
+        const meaningfulPrefix = extractCleanNote(rawPrefix, type, findBankInText(rawPrefix));
+        const isDefaultPlaceholder = meaningfulPrefix === 'Pemasukan tercatat via chat' || meaningfulPrefix === 'Pengeluaran tercatat via chat';
+        const noteBeforeAmount = !isDefaultPlaceholder;
+
+        const items = [];
+        for (let i = 0; i < matches.length; i++) {
+          let seg = '';
+          if (noteBeforeAmount) {
+            const segStart = i === 0 ? 0 : matches[i - 1].end;
+            seg = body.slice(segStart, matches[i].start);
+          } else {
+            const segEnd = i < matches.length - 1 ? matches[i + 1].start : body.length;
+            seg = body.slice(matches[i].end, segEnd);
+          }
+          items.push(buildItem(seg, matches[i].amount));
+        }
+        return items;
+      }
+
       function inferCategory(type, text) {
         const lower = text.toLowerCase();
         if (type === 'income') {
@@ -1946,23 +2257,37 @@
             statusColor = 'text-sky-700 dark:text-sky-400';
           }
 
+          let batchListHtml = '';
+          if (Array.isArray(m.batchItems) && m.batchItems.length > 0) {
+            batchListHtml = `<ul class="mt-1.5 space-y-0.5 text-xs opacity-90">` + m.batchItems.map(it =>
+              `<li>• <strong>${escapeHtml(it.note)}</strong> — <span class="font-mono num-tabular font-semibold">${formatIDR(it.amount)}</span> <span class="opacity-75">(${escapeHtml(it.category)} · ${escapeHtml(it.wallet)})</span></li>`
+            ).join('') + `</ul>`;
+          }
+
           let extraHtml = '';
-          if (m.savedTxId) {
+          const undoIds = Array.isArray(m.savedTxIds) && m.savedTxIds.length > 0
+            ? m.savedTxIds.join(',')
+            : (m.savedTxId || '');
+          if (undoIds) {
+            const count = Array.isArray(m.savedTxIds) && m.savedTxIds.length > 1 ? m.savedTxIds.length : 1;
             const savedLabel = m.txType === 'income' ? 'pemasukan' : m.txType === 'transfer' ? 'transfer antarbank' : 'pengeluaran';
+            const countText = count > 1 ? ` (${count} catatan)` : '';
+            const undoLabel = count > 1 ? 'Batalkan semua' : 'Batalkan';
             extraHtml = `
               <div class="mt-2 flex items-center gap-2">
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold ${statusColor}">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan di data ${savedLabel}
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan di data ${savedLabel}${countText}
                 </span>
-                <button type="button" data-action="undo-chat-tx" data-id="${escapeHtml(m.savedTxId)}" class="text-[11px] underline opacity-75 hover:opacity-100">Batalkan</button>
+                <button type="button" data-action="undo-chat-tx" data-id="${escapeHtml(undoIds)}" class="text-[11px] underline opacity-75 hover:opacity-100">${undoLabel}</button>
               </div>
             `;
           }
 
           return `
             <div class="flex justify-start">
-              <div class="max-w-[90%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm ${bubbleStyle}">
+              <div class="max-w-[92%] rounded-xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm ${bubbleStyle}">
                 <p class="leading-relaxed">${escapeHtml(m.text)}</p>
+                ${batchListHtml}
                 ${extraHtml}
               </div>
             </div>
@@ -2037,6 +2362,71 @@
         showToast(`${labelTipe} berhasil dicatat via chat`);
       }
 
+      function finalizeChatBatch(batchObj, fallbackBank) {
+        const items = batchObj.items || [];
+        if (items.length === 0) return;
+
+        const nowTs = Date.now();
+        const savedTxs = [];
+        const savedIds = [];
+        const msgId = 'msg_' + nowTs;
+
+        items.forEach((it, idx) => {
+          const wallet = it.bank || fallbackBank;
+          const tx = {
+            id: 'tx_' + (nowTs + idx),
+            createdAt: nowTs + idx,
+            type: it.type,
+            amount: it.amount,
+            category: it.category,
+            wallet,
+            adminFee: 0,
+            date: it.date,
+            note: it.note
+          };
+          state.transactions.push(tx);
+          savedTxs.push(tx);
+          savedIds.push(tx.id);
+          if (tx.date && tx.date.length >= 7) {
+            selectedMonth = tx.date.slice(0, 7);
+          }
+          if (currentUser) {
+            const oldId = tx.id;
+            cloudInsertTx(tx).then(saved => {
+              if (saved && saved.id) {
+                tx.id = saved.id;
+                chatMessages.forEach(m => {
+                  if (m.id === msgId && Array.isArray(m.savedTxIds)) {
+                    m.savedTxIds = m.savedTxIds.map(x => x === oldId ? saved.id : x);
+                  }
+                });
+                renderTransactions();
+                renderChatMessages();
+              }
+            });
+          }
+        });
+
+        if (!currentUser) saveState();
+        clearFollowUp();
+
+        const totalAmt = savedTxs.reduce((s, t) => s + t.amount, 0);
+        const labelTipe = batchObj.type === 'income' ? 'Pemasukan' : 'Pengeluaran';
+        const firstDate = savedTxs[0].date;
+        chatMessages.push({
+          id: msgId,
+          sender: 'bot',
+          text: `Siap! ${savedTxs.length} ${labelTipe} sekaligus dicatat (Total ${formatIDR(totalAmt)}) • ${formatDateID(firstDate)}:`,
+          batchItems: savedTxs.map(t => ({ note: t.note, amount: t.amount, category: t.category, wallet: t.wallet })),
+          savedTxIds: savedIds,
+          txType: batchObj.type
+        });
+
+        renderAll();
+        renderChatMessages();
+        showToast(`${savedTxs.length} ${labelTipe.toLowerCase()} berhasil dicatat`);
+      }
+
       function resolvePendingChatBank(bankName) {
         if (!pendingChatTx) return;
 
@@ -2065,6 +2455,10 @@
           }
         }
 
+        if (pendingChatTx.isBatch) {
+          finalizeChatBatch(pendingChatTx, bankName);
+          return;
+        }
         finalizeChatTransaction(pendingChatTx, bankName);
       }
 
@@ -2095,7 +2489,7 @@
 
           if (!/\b(keluar|pengeluaran|masuk|pemasukan|transfer|tf|pindah|pindahkan|topup|top up|isi saldo)\b/i.test(text)) {
             const excl = pendingChatTx.type === 'transfer' ? (pendingChatTx.awaiting === 'toBank' ? pendingChatTx.fromBank : pendingChatTx.toBank) : null;
-            setFollowUpQuestion(`Bank/dompet "${text}" belum ada di Master Data Bank Anda. Pilih salah satu di bawah ini, atau tambahkan dulu lewat tombol Master Bank:`, excl);
+            setFollowUpQuestion(`Bank/dompet "${text}" belum ada di daftar Bank & Dompet Anda. Pilih salah satu di bawah ini, atau tambahkan dulu di tab Bank & Dompet:`, excl);
             return;
           } else {
             clearFollowUp();
@@ -2162,6 +2556,25 @@
           }
         }
 
+        // Multi-transaction detection (supports with or without commas)
+        const multiItems = parseMultiChatTransactions(text, type, date);
+        if (multiItems && multiItems.length >= 2) {
+          const needsBank = multiItems.some(it => !it.bank);
+          const batchObj = { isBatch: true, type, date, items: multiItems };
+          if (needsBank) {
+            pendingChatTx = batchObj;
+            const totalAmt = multiItems.reduce((s, it) => s + it.amount, 0);
+            const preview = multiItems.map(it => `${it.note} ${formatIDR(it.amount)}`).join(', ');
+            const askPhrase = type === 'income'
+              ? `Oke, ${multiItems.length} pemasukan total ${formatIDR(totalAmt)} (${preview}) • ${formatDateID(date)}. Ini masuk ke bank/dompet apa?`
+              : `Oke, ${multiItems.length} pengeluaran total ${formatIDR(totalAmt)} (${preview}) • ${formatDateID(date)}. Ini keluarnya pakai bank/dompet apa?`;
+            setFollowUpQuestion(askPhrase, null);
+            return;
+          }
+          finalizeChatBatch(batchObj, multiItems[0].bank);
+          return;
+        }
+
         const bank = findBankInText(text);
         const category = inferCategory(type, text);
         const note = extractCleanNote(text, type, bank);
@@ -2199,6 +2612,18 @@
           txToWallet.value = state.banks[1];
         }
         transferWallet.innerHTML = optionsHtml;
+        const recWallet = document.getElementById('rec-wallet');
+        const recPayWallet = document.getElementById('rec-pay-wallet');
+        if (recWallet) {
+          const prev = recWallet.value;
+          recWallet.innerHTML = optionsHtml;
+          if (prev && state.banks.includes(prev)) recWallet.value = prev;
+        }
+        if (recPayWallet) {
+          const prev = recPayWallet.value;
+          recPayWallet.innerHTML = optionsHtml;
+          if (prev && state.banks.includes(prev)) recPayWallet.value = prev;
+        }
       }
 
       function getBankAccentColor(name) {
@@ -2378,6 +2803,191 @@
         return { totalBalance, monthIncome, monthExpense, totalSavings, totalSavingsTarget, bankBalances };
       }
 
+      let activeTxSubtab = 'history';
+
+      function getDaysUntilDate(isoDate) {
+        if (!isoDate) return 9999;
+        const today = new Date(getTodayISO() + 'T00:00:00');
+        const target = new Date(isoDate + 'T00:00:00');
+        return Math.round((target - today) / 86400000);
+      }
+
+      function advanceDueDate(isoDate, frequency) {
+        const parts = (isoDate || getTodayISO()).split('-').map(Number);
+        const y = parts[0], m = parts[1] - 1, d = parts[2];
+        if (frequency === 'weekly') {
+          const dt = new Date(y, m, d + 7);
+          return formatLocalISO(dt);
+        }
+        if (frequency === 'yearly') {
+          const dt = new Date(y + 1, m, Math.min(d, new Date(y + 1, m + 1, 0).getDate()));
+          return formatLocalISO(dt);
+        }
+        const targetMonthFirst = new Date(y, m + 1, 1);
+        const maxDay = new Date(targetMonthFirst.getFullYear(), targetMonthFirst.getMonth() + 1, 0).getDate();
+        const dt = new Date(targetMonthFirst.getFullYear(), targetMonthFirst.getMonth(), Math.min(d, maxDay));
+        return formatLocalISO(dt);
+      }
+
+      function getDueRecurringList() {
+        const list = Array.isArray(state.recurring) ? state.recurring : [];
+        return list
+          .filter(r => r.isActive !== false)
+          .map(r => ({ ...r, daysLeft: getDaysUntilDate(r.nextDueDate) }))
+          .filter(r => r.daysLeft <= (Number.isFinite(Number(r.remindDaysBefore)) ? Number(r.remindDaysBefore) : 7))
+          .sort((a, b) => a.daysLeft - b.daysLeft);
+      }
+
+      function getDueBadgeHtml(daysLeft, type) {
+        if (daysLeft < 0) {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">Terlewat ${Math.abs(daysLeft)} hari</span>`;
+        }
+        if (daysLeft === 0) {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">Jatuh tempo hari ini</span>`;
+        }
+        if (type === 'income') {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">${daysLeft} hari lagi</span>`;
+        }
+        if (daysLeft <= 3) {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">${daysLeft} hari lagi</span>`;
+        }
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${daysLeft} hari lagi</span>`;
+      }
+
+      function renderDashboardRecurring() {
+        const card = document.getElementById('dashboard-recurring-card');
+        const listEl = document.getElementById('dashboard-recurring-list');
+        const subEl = document.getElementById('dashboard-recurring-sub');
+        const badgeEl = document.getElementById('badge-recurring-due');
+        if (!card || !listEl) return;
+
+        const due = getDueRecurringList();
+        if (badgeEl) {
+          if (due.length > 0) {
+            badgeEl.textContent = String(due.length);
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        }
+
+        // Auto-hide completely when no bills fall inside H-N
+        if (due.length === 0) {
+          card.classList.add('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+
+        card.classList.remove('hidden');
+        const totalExp = due.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+        subEl.textContent = `${due.length} jadwal mendekati jatuh tempo` + (totalExp > 0 ? ` · Total keluar ${formatIDR(totalExp)}` : '');
+
+        listEl.innerHTML = due.map(r => {
+          const isInc = r.type === 'income';
+          const amtCls = isInc ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100';
+          return `
+            <div class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(r.name)}</span>
+                  ${getDueBadgeHtml(r.daysLeft, r.type)}
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.category)} · ${escapeHtml(r.wallet)} · ${formatDateID(r.nextDueDate)}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm font-bold font-mono num-tabular ${amtCls}">${isInc ? '+' : ''}${formatIDR(r.amount)}</span>
+                <button type="button" data-action="pay-recurring" data-id="${escapeHtml(r.id)}" class="px-3 py-1.5 rounded-lg btn-primary text-xs font-semibold transition">Catat</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderRecurringView() {
+        const container = document.getElementById('recurring-list');
+        if (!container) return;
+        const list = Array.isArray(state.recurring) ? state.recurring : [];
+
+        const toMonthly = (r) => r.frequency === 'weekly' ? r.amount * 4 : r.frequency === 'yearly' ? r.amount / 12 : r.amount;
+        const activeRules = list.filter(r => r.isActive !== false);
+        const monthlyExp = activeRules.filter(r => r.type === 'expense').reduce((s, r) => s + toMonthly(r), 0);
+        const monthlyInc = activeRules.filter(r => r.type === 'income').reduce((s, r) => s + toMonthly(r), 0);
+
+        document.getElementById('rec-monthly-expense').textContent = formatIDR(Math.round(monthlyExp));
+        const incEl = document.getElementById('rec-monthly-income');
+        if (monthlyInc > 0) {
+          incEl.textContent = `+${formatIDR(Math.round(monthlyInc))} pemasukan/bln`;
+          incEl.classList.remove('hidden');
+        } else {
+          incEl.classList.add('hidden');
+        }
+        document.getElementById('rec-summary-count').textContent = `${activeRules.length} jadwal aktif dari ${list.length} total · Pengingat di Ringkasan otomatis sembunyi jika belum masuk H-N`;
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="card p-8 text-center">
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Belum ada jadwal tagihan rutin</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tambahkan biaya rutin seperti internet, listrik, kontrakan, atau gaji agar SakuKu mengingatkan Anda otomatis.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const freqLabels = { weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan' };
+        const sorted = [...list].sort((a, b) => {
+          if ((a.isActive !== false) !== (b.isActive !== false)) return a.isActive !== false ? -1 : 1;
+          return (a.nextDueDate || '').localeCompare(b.nextDueDate || '');
+        });
+
+        container.innerHTML = sorted.map(r => {
+          const active = r.isActive !== false;
+          const daysLeft = getDaysUntilDate(r.nextDueDate);
+          const isInc = r.type === 'income';
+          const amtCls = isInc ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100';
+          const remindText = r.remindDaysBefore === 0 ? 'Hari-H' : `H-${r.remindDaysBefore}`;
+          return `
+            <div class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${active ? '' : 'opacity-60'}">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900 dark:text-slate-100">${escapeHtml(r.name)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${freqLabels[r.frequency] || 'Bulanan'}</span>
+                  ${active ? getDueBadgeHtml(daysLeft, r.type) : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200 dark:bg-slate-800 text-slate-500">Dijeda</span>'}
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  ${escapeHtml(r.category)} · ${escapeHtml(r.wallet)} · Jatuh tempo: <strong class="text-slate-700 dark:text-slate-200">${formatDateID(r.nextDueDate)}</strong> · Pengingat: <strong class="text-slate-700 dark:text-slate-200">${remindText}</strong>
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <span class="text-base font-bold font-mono num-tabular ${amtCls} mr-1">${isInc ? '+' : ''}${formatIDR(r.amount)}</span>
+                ${active ? `<button type="button" data-action="pay-recurring" data-id="${escapeHtml(r.id)}" class="px-3 py-1.5 rounded-lg btn-primary text-xs font-semibold transition">Catat Sekarang</button>` : ''}
+                <button type="button" data-action="toggle-recurring" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="${active ? 'Jeda Jadwal' : 'Aktifkan Kembali'}">
+                  <i data-lucide="${active ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="edit-recurring" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Edit Jadwal">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete-recurring" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition" title="Hapus Jadwal">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function switchTxSubtab(sub) {
+        activeTxSubtab = sub === 'recurring' ? 'recurring' : 'history';
+        document.getElementById('tx-subview-history').classList.toggle('hidden', activeTxSubtab !== 'history');
+        document.getElementById('tx-subview-recurring').classList.toggle('hidden', activeTxSubtab !== 'recurring');
+
+        const activeCls = 'px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm flex items-center gap-1.5 transition';
+        const idleCls = 'px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-1.5 transition';
+        document.getElementById('btn-tx-subtab-history').className = activeTxSubtab === 'history' ? activeCls : idleCls;
+        document.getElementById('btn-tx-subtab-recurring').className = activeTxSubtab === 'recurring' ? activeCls : idleCls;
+        if (activeTxSubtab === 'recurring') renderRecurringView();
+      }
+
       function renderAll() {
         populateWalletDropdowns();
         populateMonthSelectors();
@@ -2387,6 +2997,8 @@
         renderSavings();
         renderBudgets();
         renderBanksView();
+        renderDashboardRecurring();
+        renderRecurringView();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -3213,6 +3825,182 @@
       });
       document.getElementById('btn-goto-savings').addEventListener('click', () => switchTab('savings'));
       document.getElementById('btn-goto-transactions').addEventListener('click', () => switchTab('transactions'));
+      document.getElementById('btn-goto-recurring').addEventListener('click', () => {
+        switchTab('transactions');
+        switchTxSubtab('recurring');
+      });
+      document.getElementById('btn-tx-subtab-history').addEventListener('click', () => switchTxSubtab('history'));
+      document.getElementById('btn-tx-subtab-recurring').addEventListener('click', () => switchTxSubtab('recurring'));
+
+      function populateRecCategories(type, selectedCat) {
+        const sel = document.getElementById('rec-category');
+        const cats = type === 'income' ? INCOME_CATEGORIES : state.expenseCategories;
+        sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)}</option>`).join('');
+        if (selectedCat && cats.some(c => c.id === selectedCat)) sel.value = selectedCat;
+      }
+
+      function setRecModalType(type) {
+        document.getElementById('rec-type').value = type;
+        const btnExp = document.getElementById('btn-rec-type-expense');
+        const btnInc = document.getElementById('btn-rec-type-income');
+        const activeExp = 'py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition';
+        const activeInc = 'py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
+        const idle = 'py-1.5 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition';
+        btnExp.className = type === 'expense' ? activeExp : idle;
+        btnInc.className = type === 'income' ? activeInc : idle;
+        populateRecCategories(type);
+      }
+
+      function openRecurringModal(rule = null) {
+        populateWalletDropdowns();
+        if (rule) {
+          document.getElementById('modal-rec-title').textContent = 'Edit Jadwal Rutin';
+          document.getElementById('rec-id').value = rule.id;
+          setRecModalType(rule.type);
+          document.getElementById('rec-name').value = rule.name;
+          setFormattedInputValue(document.getElementById('rec-amount'), rule.amount);
+          populateRecCategories(rule.type, rule.category);
+          document.getElementById('rec-wallet').value = state.banks.includes(rule.wallet) ? rule.wallet : state.banks[0];
+          document.getElementById('rec-frequency').value = rule.frequency || 'monthly';
+          document.getElementById('rec-next-date').value = rule.nextDueDate || getTodayISO();
+          document.getElementById('rec-remind-days').value = String(Number.isFinite(Number(rule.remindDaysBefore)) ? rule.remindDaysBefore : 7);
+          document.getElementById('btn-rec-submit').textContent = 'Simpan Perubahan';
+        } else {
+          document.getElementById('modal-rec-title').textContent = 'Tambah Jadwal Rutin';
+          document.getElementById('rec-id').value = '';
+          setRecModalType('expense');
+          document.getElementById('rec-name').value = '';
+          setFormattedInputValue(document.getElementById('rec-amount'), '');
+          document.getElementById('rec-frequency').value = 'monthly';
+          document.getElementById('rec-next-date').value = getTodayISO();
+          document.getElementById('rec-remind-days').value = '7';
+          document.getElementById('btn-rec-submit').textContent = 'Simpan Jadwal';
+        }
+        openModal('modal-recurring');
+        setTimeout(() => document.getElementById('rec-name').focus(), 50);
+      }
+
+      function openRecPayModal(rule) {
+        populateWalletDropdowns();
+        document.getElementById('rec-pay-id').value = rule.id;
+        document.getElementById('rec-pay-subtitle').textContent = `${rule.name} (${rule.category})`;
+        const nextPreview = advanceDueDate(rule.nextDueDate, rule.frequency);
+        document.getElementById('rec-pay-next-preview').textContent = formatDateID(nextPreview);
+        setFormattedInputValue(document.getElementById('rec-pay-amount'), rule.amount);
+        document.getElementById('rec-pay-wallet').value = state.banks.includes(rule.wallet) ? rule.wallet : state.banks[0];
+        document.getElementById('rec-pay-date').value = getTodayISO();
+        openModal('modal-rec-pay');
+      }
+
+      document.getElementById('btn-add-recurring').addEventListener('click', () => openRecurringModal(null));
+      document.getElementById('btn-rec-type-expense').addEventListener('click', () => setRecModalType('expense'));
+      document.getElementById('btn-rec-type-income').addEventListener('click', () => setRecModalType('income'));
+
+      // Restrict H-N text input to clean non-negative integer digits
+      document.getElementById('rec-remind-days').addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+      });
+
+      document.getElementById('form-recurring').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('rec-id').value.trim();
+        const type = document.getElementById('rec-type').value;
+        const name = document.getElementById('rec-name').value.trim();
+        const amount = parseFormattedNumber(document.getElementById('rec-amount').value);
+        const category = document.getElementById('rec-category').value;
+        const wallet = document.getElementById('rec-wallet').value;
+        const frequency = document.getElementById('rec-frequency').value;
+        const nextDueDate = document.getElementById('rec-next-date').value || getTodayISO();
+        const remindRaw = document.getElementById('rec-remind-days').value.trim();
+        const remindDaysBefore = remindRaw === '' ? 0 : Math.max(0, parseInt(remindRaw, 10) || 0);
+
+        if (!name || !amount || amount <= 0) {
+          showToast('Lengkapi nama tagihan dan nominal lebih dari 0');
+          return;
+        }
+        if (!Array.isArray(state.recurring)) state.recurring = [];
+
+        if (id) {
+          const existing = state.recurring.find(r => r.id === id);
+          if (existing) {
+            Object.assign(existing, { type, name, amount, category, wallet, frequency, nextDueDate, remindDaysBefore });
+            if (currentUser) cloudUpsertRecurring(existing); else saveState();
+            showToast(`Jadwal "${name}" diperbarui`);
+          }
+        } else {
+          const newRule = {
+            id: 'rec_' + Date.now(),
+            type,
+            name,
+            amount,
+            category,
+            wallet,
+            frequency,
+            nextDueDate,
+            remindDaysBefore,
+            isActive: true
+          };
+          state.recurring.push(newRule);
+          if (currentUser) {
+            cloudUpsertRecurring(newRule).then(saved => {
+              if (saved && saved.id) {
+                newRule.id = saved.id;
+                renderDashboardRecurring();
+                renderRecurringView();
+              }
+            });
+          } else {
+            saveState();
+          }
+          showToast(`Jadwal rutin "${name}" ditambahkan`);
+        }
+
+        closeModal('modal-recurring');
+        renderAll();
+      });
+
+      document.getElementById('form-rec-pay').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('rec-pay-id').value;
+        const rule = (state.recurring || []).find(r => r.id === id);
+        if (!rule) return;
+
+        const amount = parseFormattedNumber(document.getElementById('rec-pay-amount').value);
+        const wallet = document.getElementById('rec-pay-wallet').value;
+        const date = document.getElementById('rec-pay-date').value || getTodayISO();
+        if (!amount || amount <= 0) {
+          showToast('Nominal harus lebih dari 0');
+          return;
+        }
+
+        const nowTs = Date.now();
+        const newTx = {
+          id: 'tx_' + nowTs,
+          createdAt: nowTs,
+          type: rule.type,
+          amount,
+          category: rule.category,
+          wallet,
+          adminFee: 0,
+          date,
+          note: rule.name
+        };
+        state.transactions.push(newTx);
+        rule.nextDueDate = advanceDueDate(rule.nextDueDate, rule.frequency);
+
+        if (currentUser) {
+          cloudInsertTx(newTx).then(saved => {
+            if (saved && saved.id) { newTx.id = saved.id; renderTransactions(); }
+          });
+          cloudUpsertRecurring(rule);
+        } else {
+          saveState();
+        }
+
+        closeModal('modal-rec-pay');
+        renderAll();
+        showToast(`"${rule.name}" dicatat & jadwal maju ke ${formatDateID(rule.nextDueDate)}`);
+      });
 
       // Global Month selector
       document.getElementById('global-month-select').addEventListener('change', (e) => {
@@ -3586,15 +4374,52 @@
             resolvePendingChatBank(bank);
           }
         } else if (action === 'undo-chat-tx') {
-          const idx = state.transactions.findIndex(t => t.id === id);
-          if (idx !== -1) {
-            state.transactions.splice(idx, 1);
-            if (currentUser) cloudDeleteTx(id); else saveState();
+          const ids = (id || '').split(',').map(s => s.trim()).filter(Boolean);
+          let removed = 0;
+          ids.forEach(txId => {
+            const idx = state.transactions.findIndex(t => t.id === txId);
+            if (idx !== -1) {
+              state.transactions.splice(idx, 1);
+              if (currentUser) cloudDeleteTx(txId);
+              removed++;
+            }
+          });
+          if (removed > 0) {
+            if (!currentUser) saveState();
             renderAll();
-            chatMessages.forEach(m => { if (m.savedTxId === id) m.savedTxId = null; });
-            chatMessages.push({ id: 'b_' + Date.now(), sender: 'bot', text: 'Transaksi terakhir dibatalkan dan dihapus dari catatan.' });
+            chatMessages.forEach(m => {
+              if (m.savedTxId && ids.includes(m.savedTxId)) m.savedTxId = null;
+              if (Array.isArray(m.savedTxIds) && m.savedTxIds.some(x => ids.includes(x))) m.savedTxIds = null;
+            });
+            chatMessages.push({
+              id: 'b_' + Date.now(),
+              sender: 'bot',
+              text: removed > 1 ? `${removed} transaksi terakhir dibatalkan dan dihapus dari catatan.` : 'Transaksi terakhir dibatalkan dan dihapus dari catatan.'
+            });
             renderChatMessages();
-            showToast('Transaksi dibatalkan');
+            showToast(removed > 1 ? `${removed} transaksi dibatalkan` : 'Transaksi dibatalkan');
+          }
+        } else if (action === 'pay-recurring') {
+          const rule = (state.recurring || []).find(r => r.id === id);
+          if (rule) openRecPayModal(rule);
+        } else if (action === 'toggle-recurring') {
+          const rule = (state.recurring || []).find(r => r.id === id);
+          if (rule) {
+            rule.isActive = rule.isActive === false ? true : false;
+            if (currentUser) cloudUpsertRecurring(rule); else saveState();
+            renderAll();
+            showToast(rule.isActive ? `"${rule.name}" diaktifkan kembali` : `"${rule.name}" dijeda`);
+          }
+        } else if (action === 'edit-recurring') {
+          const rule = (state.recurring || []).find(r => r.id === id);
+          if (rule) openRecurringModal(rule);
+        } else if (action === 'delete-recurring') {
+          const idx = (state.recurring || []).findIndex(r => r.id === id);
+          if (idx !== -1) {
+            const removed = state.recurring.splice(idx, 1)[0];
+            if (currentUser) cloudDeleteRecurring(removed.id); else saveState();
+            renderAll();
+            showToast(`Jadwal "${removed.name}" dihapus`);
           }
         } else if (action === 'goto-banks-tab') {
           switchTab('banks');
@@ -3969,7 +4794,7 @@
       }
 
       // Attach thousand-separator formatters (.)
-      ['tx-amount', 'tx-admin-fee', 'goal-target', 'goal-current', 'transfer-amount', 'budget-limit-input', 'bank-initial-balance', 'bank-balance-amount']
+      ['tx-amount', 'tx-admin-fee', 'goal-target', 'goal-current', 'transfer-amount', 'budget-limit-input', 'bank-initial-balance', 'bank-balance-amount', 'rec-amount', 'rec-pay-amount']
         .forEach(id => attachThousandFormatter(document.getElementById(id)));
 
       // Initialize
